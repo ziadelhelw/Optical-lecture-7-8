@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Optical Fiber Lab: Detectors and Couplers</title>
+<style>
+/* Optical Fiber Lectures 7+8 demo — Butterworth-deck look: Courier New, navy borders, hard offset shadows */
+:root{--navy:#0B0F2B;--blue:#2F6FED;--yel:#FFE066;--cyan:#E5FBFE;--cyan2:#4FD8E8;--pink:#FF6FB5;--green:#D6F5C8;--green2:#7BE0A0;--muted:#5A6B8C;--bg:#F7F9FC}
+*{box-sizing:border-box}
+html{color-scheme:light}
+body{margin:0;font-family:'Courier New',Courier,'Liberation Mono',monospace;color:var(--navy);background-color:var(--bg);
+ background-image:linear-gradient(#E8EDF6 1px,transparent 1px),linear-gradient(90deg,#E8EDF6 1px,transparent 1px);background-size:36px 36px;line-height:1.45}
+.wrap{max-width:1280px;margin:0 auto;padding:16px}
+header.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:14px}
+.badge{display:inline-block;background:var(--yel);border:2px solid var(--navy);box-shadow:5px 5px 0 var(--navy);padding:4px 12px;font-weight:700;font-size:.85rem}
+h1{font-size:1.5rem;margin:10px 0 2px}
+.sub{color:var(--muted);font-style:italic;margin:0 0 6px;font-size:.9rem}
+h2{font-size:1.05rem;margin:0 0 8px}
+h3{font-size:.95rem;margin:10px 0 4px}
+.card{background:#fff;border:2px solid var(--navy);box-shadow:6px 6px 0 var(--blue);padding:12px 14px;margin-bottom:20px;min-width:0}
+.card.y{background:var(--yel);box-shadow:6px 6px 0 var(--navy)}
+.card.c{background:var(--cyan)}
+.card.g{background:var(--green)}
+.card.p{background:#FFD3E8;box-shadow:6px 6px 0 var(--navy)}
+button{font:inherit;cursor:pointer;color:var(--navy)}
+.tabs{display:flex;gap:10px;flex-wrap:wrap}
+.tab,.btn{background:#fff;border:2px solid var(--navy);box-shadow:4px 4px 0 var(--navy);padding:7px 14px;font-weight:700;font-size:.9rem}
+.tab[aria-selected=true]{background:var(--yel)}
+.btn:hover,.tab:hover{background:var(--cyan)}
+.btn:active,.tab:active{box-shadow:1px 1px 0 var(--navy);transform:translate(3px,3px)}
+.btn.pink{background:var(--pink)}
+.btn.sm{padding:4px 9px;font-size:.8rem;box-shadow:3px 3px 0 var(--navy)}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.layout{display:grid;grid-template-columns:minmax(300px,390px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:1000px){.layout{grid-template-columns:minmax(0,1fr)}}
+.controls{display:grid;gap:10px}
+.ctrl label{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:.85rem}
+.ctrl output{color:var(--blue);font-weight:700;text-align:right}
+.ctrl input[type=range]{width:100%;accent-color:var(--blue);margin:2px 0}
+.ctrl .hint{font-size:.72rem;color:var(--muted);margin:0}
+.plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:20px}
+.plots .card{margin-bottom:0}
+canvas{display:block;max-width:100%;background:#fff}
+.plotwrap{width:100%}
+.cap{font-size:.78rem;color:var(--muted);margin:6px 0 0}
+.results{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.chip{border:2px solid var(--navy);padding:4px 8px;background:var(--cyan);min-width:0}
+.chip small{display:block;color:var(--muted);font-size:.7rem}
+.chip b{font-size:.95rem;word-break:break-word}
+.warn{border:2px solid var(--navy);background:#FFD3E8;padding:6px 10px;margin:6px 0;font-size:.82rem;font-weight:700}
+.ok{border:2px solid var(--navy);background:var(--green);padding:6px 10px;margin:6px 0;font-size:.82rem}
+.eqblock{border:2px solid var(--navy);background:#fff;padding:6px 8px;margin:8px 0;overflow-x:auto;overflow-y:hidden}
+.eqblock.c{background:var(--cyan)}
+.eqblock.g{background:var(--green)}
+.eqblock .tag{display:block;font-size:.72rem;color:var(--muted);font-weight:700}
+math{font-size:1.2rem;font-family:'Latin Modern Math','STIX Two Math','Cambria Math','Noto Sans Math','DejaVu Math TeX Gyre','Libertinus Math',serif}
+math[display=block]{margin:4px 0}
+.q{border:2px solid var(--navy);background:#fff;padding:8px 10px;margin:10px 0}
+.q p{margin:0 0 6px;font-weight:700;font-size:.88rem}
+.q .try{font-size:.78rem;color:var(--muted);margin:0 0 6px;font-weight:400}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opt{background:#fff;border:2px solid var(--navy);padding:4px 10px;font-size:.82rem;box-shadow:3px 3px 0 var(--navy);text-align:left}
+.opt.right{background:var(--green2)}
+.opt.wrong{background:#FFB3D6}
+.fb{margin:6px 0 0;font-size:.82rem;display:none}
+.fb.show{display:block}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+select{font:inherit;border:2px solid var(--navy);padding:3px 6px;background:#fff}
+.chain{display:flex;align-items:stretch;gap:0;flex-wrap:nowrap;overflow-x:auto;padding:6px 2px 10px}
+.node{border:2px solid var(--navy);box-shadow:4px 4px 0 var(--navy);background:var(--yel);padding:6px 8px;min-width:96px;text-align:center;font-size:.8rem;flex:0 0 auto}
+.node b{display:block;font-size:.95rem}
+.node.rx{background:var(--green2)}
+.node.tx{background:var(--cyan2)}
+.link{flex:1 0 118px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.76rem;text-align:center;position:relative;padding:0 4px}
+.link:after{content:"";display:block;width:100%;height:0;border-top:3px solid var(--navy);margin-top:4px}
+.link .arrow{position:absolute;right:0;bottom:-6px;font-size:.9rem}
+.link b{color:var(--blue)}
+@media(max-width:700px){.chain{flex-direction:column;align-items:center;overflow:visible}
+ .link{flex:0 0 auto;padding:6px 0;min-height:56px}.link:after{width:0;height:26px;border-top:0;border-left:3px solid var(--navy);margin:2px 0 0}.link .arrow{position:static}
+ .node{width:100%;max-width:300px}}
+details{border:2px solid var(--navy);background:#fff;padding:6px 12px;margin:10px 0 20px;box-shadow:6px 6px 0 var(--navy)}
+summary{cursor:pointer;font-weight:700}
+details li{font-size:.82rem;margin:4px 0}
+.fine{font-size:.75rem;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.two .card{margin-bottom:0}
+.nbtns{display:flex;flex-wrap:wrap;gap:6px}
+.nbtns .btn[aria-pressed=true]{background:var(--yel)}
+.srclabel{font-size:.78rem}
+sub,sup{line-height:0}
+footer{color:var(--muted);font-size:.75rem;margin:16px 0}
+@media(max-width:520px){math{font-size:1rem}.card{padding:10px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div>
+  <span class="badge">&gt;_ Optical Fiber Communication · Lectures 7 + 8</span>
+  <h1>Interactive lab: photodiode receiver and fiber couplers</h1>
+  <p class="sub">Chapter 4 (optical detectors, part 2) and Chapter 5 (other optical fiber components) · CIC 2026/2027 · Eng. Ziad Amr, TA</p>
+ </div>
+ <div class="row">
+  <div class="tabs" role="tablist" aria-label="Demonstration tabs">
+   <button class="tab" role="tab" id="tabBtnA" aria-selected="true" aria-controls="tabA">A · Photodiode receiver lab</button>
+   <button class="tab" role="tab" id="tabBtnB" aria-selected="false" aria-controls="tabB">B · Coupler network lab</button>
+  </div>
+  <button class="btn pink" id="resetAll" title="Restore all controls, presets and questions to their starting state">Reset</button>
+ </div>
+</header>
+
+<!-- ================= TAB A ================= -->
+<section id="tabA" role="tabpanel" aria-labelledby="tabBtnA">
+ <div class="card y"><h2>What you will investigate</h2>
+  <p style="margin:0;font-size:.88rem">How the photodiode's <b>responsivity</b>, <b>quantum efficiency</b>, <b>noise</b> (shot and thermal), <b>SNR</b> and <b>speed</b> (rise time, bandwidth) depend on wavelength, optical power, load resistance and capacitance. <b>Predict</b> first, then <b>move a slider</b>, <b>observe</b> the plots and equations, and <b>explain</b> the result with the lecture equation.</p>
+ </div>
+ <div class="layout">
+  <div>
+   <div class="card"><h2>Controls</h2>
+    <div class="presets" id="presetsA"></div>
+    <div class="controls" id="ctlA"></div>
+   </div>
+   <div class="card c"><h2>Results (live)</h2><div class="results" id="resA"></div><div id="warnA"></div></div>
+  </div>
+  <div>
+   <div class="plots" id="plotsA">
+    <div class="card"><h2>1 · Responsivity vs wavelength</h2><div class="plotwrap"><canvas id="cvR" aria-label="Responsivity versus wavelength"></canvas></div><p class="cap">R grows linearly with λ for a fixed η. Pink line = your η; dot = operating point. Dashed verticals: 1310 nm (minimum dispersion) and 1550 nm (minimum attenuation).</p></div>
+    <div class="card"><h2>2 · Noise currents vs optical power</h2><div class="plotwrap"><canvas id="cvN" aria-label="Noise currents versus power"></canvas></div><p class="cap">Thermal noise i<sub>th</sub> does not depend on the signal; shot noise i<sub>sn</sub> grows with the current. Where the curves cross, the two are equal.</p></div>
+    <div class="card"><h2>3 · SNR vs optical power</h2><div class="plotwrap"><canvas id="cvS" aria-label="SNR versus power"></canvas></div><p class="cap">Supplementary: SNR = I<sub>p</sub>² / (i<sub>sn</sub>² + i<sub>th</sub>²). Larger SNR gives a smaller BER.</p></div>
+    <div class="card"><h2>4 · Speed: RC step response</h2><div class="plotwrap"><canvas id="cvT" aria-label="RC step response"></canvas></div><p class="cap">The diode capacitance charges through R<sub>L</sub>. Rise time (10 % to 90 %) = 2.19 R<sub>L</sub>C<sub>d</sub>.</p></div>
+    <div class="card"><h2>5 · RC bandwidth vs load resistance</h2><div class="plotwrap"><canvas id="cvB" aria-label="Bandwidth versus load resistance"></canvas></div><p class="cap">Bandwidth falls as R<sub>L</sub> rises. The dashed line is your receiver bandwidth B: R<sub>L</sub> must stay left of the crossing.</p></div>
+   </div>
+  </div>
+ </div>
+ <div class="card"><h2>Live equations (lecture notation, numbers substituted)</h2><div id="eqA"></div></div>
+ <div class="card g"><h2>Predict · Experiment · Observe · Explain</h2><p class="fine" style="margin-top:0">Choose an answer first, then test it with the sliders.</p><div id="qA"></div></div>
+</section>
+
+<!-- ================= TAB B ================= -->
+<section id="tabB" role="tabpanel" aria-labelledby="tabBtnB" hidden>
+ <div class="card y"><h2>What you will investigate</h2>
+  <p style="margin:0;font-size:.88rem">How <b>insertion loss</b>, <b>coupling ratio</b> and <b>directional loss</b> of four-port and tee couplers set the power at every port, how an <b>n×n star coupler</b> divides power, and how losses accumulate along a coupler network (lecture Examples 1 and 2). Powers are in mW with dBm; losses are positive dB.</p>
+ </div>
+ <div class="two">
+  <div class="card"><h2>1 · Four-port / tee coupler</h2>
+   <div class="row" style="margin-bottom:8px"><label for="devType" class="srclabel"><b>Device</b> (tee has no port 4)</label>
+    <select id="devType"><option value="four">Four-port directional coupler</option><option value="tee">Tee coupler (3-port)</option></select></div>
+   <div class="controls" id="ctlB4"></div>
+  </div>
+  <div class="card"><h2>Port powers</h2><div class="plotwrap"><canvas id="cvC4" aria-label="Coupler diagram"></canvas></div>
+   <div class="plotwrap" style="margin-top:8px"><canvas id="cvC4b" aria-label="Loss bars in dB"></canvas></div>
+   <div id="warnB4"></div></div>
+ </div>
+ <div class="card" style="margin-top:20px"><h2>Equations check (port powers substituted back)</h2><div id="eqB4"></div></div>
+
+ <div class="two" style="margin-top:20px">
+  <div class="card"><h2>2 · Star coupler (n × n)</h2>
+   <div class="ctrl"><label>Number of output ports n</label><div class="nbtns" id="starN"></div><p class="hint">The input power is divided equally (ideal, excess loss neglected).</p></div>
+   <div class="controls" id="ctlStar" style="margin-top:8px"></div>
+   <div id="eqStar"></div>
+  </div>
+  <div class="card"><h2>Star coupler power split</h2><div class="plotwrap"><canvas id="cvStar" aria-label="Star coupler diagram"></canvas></div><div class="results" id="resStar" style="margin-top:8px"></div></div>
+ </div>
+
+ <div class="card" style="margin-top:20px"><h2>3 · Lecture Example 2: Tx1 → Rx5 through DC1, T1, T2, DC5</h2>
+  <p class="fine" style="margin-top:0">Path read from the figure: DC1 (P1→P2, through) → T1 (P1→P2, through) → T2 (P1→P3, tap) → DC5 (P1→P3, tap). Coupling ratio and insertion loss are those of each device type. Fiber attenuation = 0.</p>
+  <div class="controls" id="ctlCh" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:10px"></div><div id="eqCh"></div>
+  <div class="chain" id="chain"></div>
+  <div id="warnCh"></div>
+ </div>
+
+ <div class="card" style="margin-top:20px"><h2>4 · Lecture Example 1: counting 3-dB splits</h2>
+  <p class="fine" style="margin-top:0">Each 3-dB directional coupler passes half of the power to the path. Port wiring read from the lecture figure; instructor to confirm.</p>
+  <div class="row presets"><button class="btn sm" id="ex1a">Example 1a: T4 → R1</button><button class="btn sm" id="ex1b">Example 1b: T2 → R3</button>
+   <button class="btn sm" id="ex1m" aria-label="one fewer split">− split</button><button class="btn sm" id="ex1p" aria-label="one more split">+ split</button></div>
+  <div id="ex1txt"></div><div id="eqEx1"></div>
+ </div>
+ <div class="card g"><h2>Predict · Experiment · Observe · Explain</h2><div id="qB"></div></div>
+</section>
+
+<details><summary>Lecture errata used in this package (C1–C7)</summary>
+<ul>
+ <li><b>C1</b> Planck's constant is h = 6.63×10<sup>−34</sup> J·s (the slide printed 10<sup>−19</sup>); c = 3×10<sup>8</sup> m/s (slide "3X108" lost its exponent).</li>
+ <li><b>C2</b> Thermal-noise current needs a square root: i<sub>th</sub> = √(4kTB / R<sub>L</sub>). Without it the units are A², not A.</li>
+ <li><b>C3</b> BER = (erroneous bits) / (total bits sent), not "correct to incorrect".</li>
+ <li><b>C4</b> Quantum efficiency is η (the slides write ξ and label it "(G)"); G is reserved for gain (APD).</li>
+ <li><b>C5</b> IL, D and star IL are quoted as positive losses: IL = −10 log<sub>10</sub>[(P<sub>2</sub>+P<sub>3</sub>)/P<sub>1</sub>] (the slides' 10 log[…] of a ratio ≤ 1 is negative).</li>
+ <li><b>C6</b> Star coupler: n and N denote the same number of output ports; this demo uses n.</li>
+ <li><b>C7</b> "10 −9" is 10<sup>−9</sup>; shot noise is the rms current i<sub>sn</sub> with I the average current (signal + dark).</li>
+</ul></details>
+<footer>Runs fully offline: no external libraries. Equations use native MathML; plots use canvas. Source: Dr. Salma Subh's Lectures 7 and 8; SNR with S = I<sub>p</sub>² and N = i<sub>sn</sub>² + i<sub>th</sub>² is supplementary.</footer>
+</div>
+<script>
+/* Optical Fiber Lectures 7 + 8 — interactive demo.
+ * No dependencies. Equations: native MathML. Plots: canvas.
+ * Notation follows SPEC.md: R, eta, I_p, i_sn, i_th, SNR, t_r, BW; P1..P4, CR, IL, D, n.
+ */
+'use strict';
+
+/* ---------- constants (lecture values) ---------- */
+const K = { e: 1.6e-19, h: 6.63e-34, c: 3e8, k: 1.38e-23 };
+const COL = { navy: '#0B0F2B', blue: '#2F6FED', yel: '#FFE066', pink: '#E0338C', cyan: '#1FB5C9', green: '#1E9E5A', muted: '#5A6B8C', grid: '#DCE3F0' };
+const log10 = Math.log10;
+
+/* ---------- small DOM + formatting helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; }
+const PREF = [[1e9, 'G'], [1e6, 'M'], [1e3, 'k'], [1, ''], [1e-3, 'm'], [1e-6, 'µ'], [1e-9, 'n'], [1e-12, 'p'], [1e-15, 'f']];
+function sig(v, n = 4) { return String(parseFloat(v.toPrecision(n))); }
+/** engineering notation with SI prefix, e.g. eng(2.19e-10,'s') -> "219 ps" */
+function eng(v, u, n = 4) {
+  if (v === 0) return '0 ' + u;
+  if (!isFinite(v)) return '∞ ' + u;
+  const a = Math.abs(v);
+  for (const [f, p] of PREF) if (a >= f * 0.9995) return sig(v / f, n) + ' ' + p + u;
+  return v.toExponential(2) + ' ' + u;
+}
+/** power in mW -> "0.7149 mW" / "45.68 µW" / "3.629 µW" */
+function fmtP(mW) {
+  if (mW <= 0) return '0 mW';
+  if (mW >= 0.1) return sig(mW, 4) + ' mW';
+  const uW = mW * 1e3;
+  if (uW >= 0.1) return sig(uW, 4) + ' µW';
+  return sig(uW * 1e3, 4) + ' nW';
+}
+const dBm = mW => (mW > 0 ? 10 * log10(mW) : -Infinity);
+const fmtDB = v => (isFinite(v) ? v.toFixed(2) : '∞');
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- MathML builders ---------- */
+const mi = t => `<mi>${t}</mi>`;
+const miN = t => `<mi mathvariant="normal">${t}</mi>`;
+const mn = t => `<mn>${t}</mn>`;
+const mo = t => `<mo>${t}</mo>`;
+const mr = (...a) => `<mrow>${a.join('')}</mrow>`;
+const sub = (b, s) => `<msub>${b}${s}</msub>`;
+const sup = (b, s) => `<msup>${b}${s}</msup>`;
+const frac = (n, d) => `<mfrac>${n}${d}</mfrac>`;
+const sqrt = x => `<msqrt>${x}</msqrt>`;
+const math = x => `<math display="block">${x}</math>`;
+const unit = u => `<mspace width="0.3em"></mspace>${miN(u)}`;
+const LOG10 = sub(miN('log'), mn('10'));
+const minus = '−';
+/** number as MathML: plain for 0.01..1e4, else m × 10^e (proper superscript) */
+function numML(v, n = 4) {
+  if (v === 0) return mn('0');
+  const neg = v < 0, a = Math.abs(v);
+  let body;
+  if (a >= 1e-2 && a < 1e4) body = mn(sig(a, n));
+  else {
+    let ex = Math.floor(log10(a)); let ms = sig(a / Math.pow(10, ex), n);
+    if (parseFloat(ms) >= 10) { ex++; ms = sig(a / Math.pow(10, ex), n); }
+    body = mr(mn(ms), mo('×'), sup(mn('10'), mr(...(ex < 0 ? [mo(minus)] : []), mn(Math.abs(ex)))));
+  }
+  return neg ? mr(mo(minus), body) : body;
+}
+/** value with SI prefix and unit as MathML, e.g. 219 ps */
+function engML(v, u, n = 4) { const s = eng(v, u, n); const i = s.indexOf(' '); return mr(mn(s.slice(0, i)), unit(s.slice(i + 1))); }
+
+/* ---------- canvas text with _{sub} and ^{sup} markup ---------- */
+function txt(ctx, str, x, y, o = {}) {
+  const size = o.size || 11, align = o.align || 'left';
+  const parts = str.split(/(_\{[^}]*\}|\^\{[^}]*\})/).filter(s => s !== '');
+  const fnt = (s) => `${o.bold ? 'bold ' : ''}${s}px "Courier New", Courier, "Liberation Mono", monospace`;
+  let wTot = 0; const meas = [];
+  for (const p of parts) {
+    const small = p.startsWith('_{') || p.startsWith('^{');
+    const t = small ? p.slice(2, -1) : p;
+    ctx.font = fnt(small ? size * 0.72 : size);
+    const w = ctx.measureText(t).width; meas.push({ t, small, up: p.startsWith('^{'), w }); wTot += w;
+  }
+  let cx = align === 'center' ? x - wTot / 2 : align === 'right' ? x - wTot : x;
+  ctx.fillStyle = o.color || COL.navy; ctx.textBaseline = 'alphabetic';
+  for (const m of meas) {
+    ctx.font = fnt(m.small ? size * 0.72 : size);
+    ctx.fillText(m.t, cx, m.small ? (m.up ? y - size * 0.45 : y + size * 0.28) : y); cx += m.w;
+  }
+  return wTot;
+}
+function powLabel(ctx, ex, x, y, align, size = 11) { // "10^ex"
+  txt(ctx, `10^{${ex}}`, x, y, { size, align });
+}
+
+/* ---------- plotting ---------- */
+function niceTicks(a, b, n = 6) {
+  const span = b - a, raw = span / n, mag = Math.pow(10, Math.floor(log10(raw)));
+  const f = raw / mag, step = (f < 1.5 ? 1 : f < 3.5 ? 2 : f < 7.5 ? 5 : 10) * mag;
+  const out = []; for (let v = Math.ceil(a / step - 1e-9) * step; v <= b + step * 1e-9; v += step) out.push(parseFloat(v.toPrecision(12)));
+  return out;
+}
+/** Create plot frame (axes, grid, ticks, labels). Returns mapping functions, or null if canvas hidden. */
+function mkPlot(cv, aspect, o) {
+  const wrap = cv.parentElement; const w = wrap.clientWidth; if (!w) return null;
+  const h = Math.round(w * aspect), dpr = window.devicePixelRatio || 1;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  const narrow = w < 440, m = { l: narrow ? 50 : 62, r: 14, t: 28, b: 46 };
+  const pw = w - m.l - m.r, ph = h - m.t - m.b;
+  const tx = o.xlog ? log10 : (v => v), ty = o.ylog ? log10 : (v => v);
+  const X = v => m.l + (tx(v) - tx(o.x0)) / (tx(o.x1) - tx(o.x0)) * pw;
+  const Y = v => m.t + ph - (ty(v) - ty(o.y0)) / (ty(o.y1) - ty(o.y0)) * ph;
+  ctx.lineWidth = 1; ctx.strokeStyle = COL.grid;
+  const ticks = (a, b, lg, len) => {
+    if (!lg) return niceTicks(a, b, len > 300 ? 6 : 4).map(v => ({ v, major: true }));
+    const e0 = Math.ceil(log10(a) - 1e-9), e1 = Math.floor(log10(b) + 1e-9), out = [];
+    const nd = e1 - e0 + 1, stepE = Math.max(1, Math.ceil(nd / Math.max(2, len / 46)));
+    for (let e = Math.floor(log10(a)); e <= e1; e++) for (let k = 1; k < 10; k++) {
+      const v = k * Math.pow(10, e); if (v < a * 0.9999 || v > b * 1.0001) continue;
+      out.push({ v, major: k === 1 && ((e - e0) % stepE === 0), e, minor: k !== 1 });
+    }
+    return out;
+  };
+  const xt = ticks(o.x0, o.x1, o.xlog, pw), yt = ticks(o.y0, o.y1, o.ylog, ph);
+  for (const t of xt) { ctx.strokeStyle = t.minor ? '#EEF2F9' : COL.grid; ctx.beginPath(); ctx.moveTo(X(t.v), m.t); ctx.lineTo(X(t.v), m.t + ph); ctx.stroke(); }
+  for (const t of yt) { ctx.strokeStyle = t.minor ? '#EEF2F9' : COL.grid; ctx.beginPath(); ctx.moveTo(m.l, Y(t.v)); ctx.lineTo(m.l + pw, Y(t.v)); ctx.stroke(); }
+  ctx.strokeStyle = COL.navy; ctx.lineWidth = 2; ctx.strokeRect(m.l, m.t, pw, ph);
+  for (const t of xt) if (t.major !== false && !t.minor) {
+    if (o.xlog) powLabel(ctx, t.e, X(t.v), m.t + ph + 15, 'center', 10); else txt(ctx, (o.xf || sig)(t.v), X(t.v), m.t + ph + 15, { size: 10, align: 'center' });
+  }
+  for (const t of yt) if (t.major !== false && !t.minor) {
+    if (o.ylog) powLabel(ctx, t.e, m.l - 5, Y(t.v) + 4, 'right', 10); else txt(ctx, (o.yf || sig)(t.v), m.l - 5, Y(t.v) + 4, { size: 10, align: 'right' });
+  }
+  txt(ctx, o.xlabel, m.l + pw / 2, h - 6, { size: 11, align: 'center', bold: true });
+  ctx.save(); ctx.translate(12, m.t + ph / 2); ctx.rotate(-Math.PI / 2); txt(ctx, o.ylabel, 0, 0, { size: 11, align: 'center', bold: true }); ctx.restore();
+  const P = { ctx, X, Y, m, pw, ph, w, h };
+  P.clip = () => { ctx.save(); ctx.beginPath(); ctx.rect(m.l, m.t, pw, ph); ctx.clip(); };
+  P.unclip = () => ctx.restore();
+  P.line = (pts, color, lw = 2, dash = []) => { ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.stroke(); ctx.restore(); };
+  P.dot = (x, y, color, r = 6) => { ctx.save(); ctx.fillStyle = color; ctx.strokeStyle = COL.navy; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(X(x), Y(y), r, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); };
+  P.legend = items => { let y = m.t + 14; const x = m.l + 8; items.forEach(it => { ctx.save(); ctx.strokeStyle = it.c; ctx.lineWidth = 3; ctx.setLineDash(it.d || []); ctx.beginPath(); ctx.moveTo(x, y - 3); ctx.lineTo(x + 20, y - 3); ctx.stroke(); ctx.restore(); txt(ctx, it.t, x + 25, y, { size: 10 }); y += 14; }); };
+  return P;
+}
+
+/* ================================================================
+ *  GENERIC SLIDER BUILDER
+ * ================================================================ */
+/** spec: {k,label,unit,meaning,scale:'lin'|'log',min,max,step,f,fmt}; lin: min/max/step in display units, f = display->SI factor; log: min/max in state units */
+function mkControl(host, st, spec, onchange) {
+  const id = 'c_' + spec.id;
+  const wrap = el('div', 'ctrl');
+  const lab = el('label'); lab.htmlFor = id; lab.innerHTML = `<span>${spec.label}</span>`;
+  const out = el('output'); out.htmlFor = id; lab.appendChild(out);
+  const r = el('input'); r.type = 'range'; r.id = id;
+  const lg = spec.scale === 'log', f = spec.f || 1;
+  if (lg) { r.min = 0; r.max = 1000; r.step = 1; } else { r.min = spec.min; r.max = spec.max; r.step = spec.step; }
+  const toPos = v => lg ? 1000 * Math.log(v / spec.min) / Math.log(spec.max / spec.min) : v / f;
+  const fromPos = p => lg ? spec.min * Math.pow(spec.max / spec.min, p / 1000) : Number((p * f).toPrecision(12));
+  const sync = () => { r.value = toPos(st[spec.k]); out.textContent = spec.fmt(st[spec.k]); };
+  r.addEventListener('input', () => { st[spec.k] = clamp(fromPos(parseFloat(r.value)), lg ? spec.min : spec.min * f, lg ? spec.max : spec.max * f); sync(); onchange(); });
+  wrap.append(lab, r, el('p', 'hint', spec.meaning));
+  host.appendChild(wrap); sync();
+  return { sync };
+}
+
+/* ================================================================
+ *  QUESTIONS
+ * ================================================================ */
+function mkQuestions(host, qs) {
+  host.innerHTML = '';
+  qs.forEach((q, i) => {
+    const box = el('div', 'q'); box.append(el('p', '', `Q${i + 1}. ${q.q}`), el('p', 'try', 'Try it: ' + q.try));
+    const opts = el('div', 'opts'); const fb = el('p', 'fb');
+    q.o.forEach((t, j) => {
+      const b = el('button', 'opt', t); b.type = 'button';
+      b.addEventListener('click', () => {
+        const ok = j === q.a; b.classList.remove('right', 'wrong'); b.classList.add(ok ? 'right' : 'wrong');
+        fb.className = 'fb show'; fb.innerHTML = (ok ? '<b>Correct.</b> ' : '<b>Not quite.</b> ') + q.e;
+      });
+      opts.appendChild(b);
+    });
+    box.append(opts, fb); host.appendChild(box);
+  });
+}
+
+/* ================================================================
+ *  TAB A — PHOTODIODE RECEIVER LAB
+ * ================================================================ */
+const PRESETS_A = {
+  'Si, 850 nm': { lam: 850e-9, eta: 0.7, P: 1e-5, Id: 1e-9, B: 1e8, RL: 1e3, Cd: 2e-12, T: 300 },
+  'InGaAs, 1550 nm': { lam: 1550e-9, eta: 0.8, P: 1e-5, Id: 1e-9, B: 1e8, RL: 1e3, Cd: 1e-12, T: 300 },
+  'High-speed, 50 Ω': { lam: 1550e-9, eta: 0.8, P: 1e-4, Id: 1e-9, B: 1e9, RL: 50, Cd: 0.5e-12, T: 300 },
+  'High-impedance': { lam: 1550e-9, eta: 0.8, P: 1e-6, Id: 1e-9, B: 1e6, RL: 1e5, Cd: 2e-12, T: 300 }
+};
+const A_DEFAULT = PRESETS_A['InGaAs, 1550 nm'];
+const stA = Object.assign({}, A_DEFAULT);
+
+const SPEC_A = [
+  { id: 'lam', k: 'lam', label: 'Wavelength λ', meaning: 'Wavelength of the incident light (800–1700 nm).', scale: 'lin', min: 800, max: 1700, step: 10, f: 1e-9, fmt: v => sig(v * 1e9) + ' nm' },
+  { id: 'eta', k: 'eta', label: 'Quantum efficiency η', meaning: 'Fraction of incident photons that create an electron-hole pair (0.1–1).', scale: 'lin', min: 0.1, max: 1, step: 0.01, f: 1, fmt: v => v.toFixed(2) },
+  { id: 'P', k: 'P', label: 'Incident power P<sub>in</sub>', meaning: 'Optical power on the detector (1 nW – 1 mW, log scale).', scale: 'log', min: 1e-9, max: 1e-3, fmt: v => `${eng(v, 'W', 3)} (${dBm(v * 1e3).toFixed(1)} dBm)` },
+  { id: 'Id', k: 'Id', label: 'Dark current I<sub>d</sub>', meaning: 'Current with no light; adds to the shot noise (0–10 nA).', scale: 'lin', min: 0, max: 10, step: 0.1, f: 1e-9, fmt: v => sig(v * 1e9, 3) + ' nA' },
+  { id: 'B', k: 'B', label: 'Receiver bandwidth B', meaning: 'Noise bandwidth of the receiver; both noise currents grow with B (1 MHz – 10 GHz).', scale: 'log', min: 1e6, max: 1e10, fmt: v => eng(v, 'Hz', 3) },
+  { id: 'RL', k: 'RL', label: 'Load resistance R<sub>L</sub>', meaning: 'Series load resistor of the photodiode (50 Ω – 100 kΩ).', scale: 'log', min: 50, max: 1e5, fmt: v => eng(v, 'Ω', 3) },
+  { id: 'Cd', k: 'Cd', label: 'Diode capacitance C<sub>d</sub>', meaning: 'Internal capacitance of the diode; slows the rise time (0.1–20 pF).', scale: 'lin', min: 0.1, max: 20, step: 0.1, f: 1e-12, fmt: v => sig(v * 1e12, 3) + ' pF' },
+  { id: 'T', k: 'T', label: 'Temperature T', meaning: 'Absolute temperature; sets the thermal noise (250–350 K).', scale: 'lin', min: 250, max: 350, step: 1, f: 1, fmt: v => sig(v) + ' K' }
+];
+let ctlA = [];
+
+/** All Tab A calculations. Same equations as displayed (SPEC.md). */
+function calcA(s) {
+  const R = s.eta * K.e * s.lam / (K.h * K.c);        // R = eta e lambda /(h c)
+  const Ip = R * s.P, I = Ip + s.Id;                  // I_p = R P_in ; I = I_p + I_d
+  const isn = Math.sqrt(2 * K.e * I * s.B);           // i_sn = sqrt(2 q I B)
+  const ith = Math.sqrt(4 * K.k * s.T * s.B / s.RL);  // i_th = sqrt(4 k T B / R_L)
+  const S = Ip * Ip, N = isn * isn + ith * ith, snr = S / N, snrdB = 10 * log10(snr);
+  const tr = 2.19 * s.RL * s.Cd, bw = 0.35 / tr, bwrc = 1 / (2 * Math.PI * s.RL * s.Cd);
+  const Icross = 2 * K.k * s.T / (K.e * s.RL);        // i_sn = i_th  <=>  I = 2kT/(q R_L)
+  const RLmax = 1 / (2 * Math.PI * s.Cd * s.B);       // BW_RC >= B
+  return { R, Ip, I, isn, ith, S, N, snr, snrdB, tr, bw, bwrc, Icross, RLmax };
+}
+const calcAat = (s, P) => calcA(Object.assign({}, s, { P }));
+
+function renderResA(s, r) {
+  const chips = [
+    ['R', 'Responsivity R', r.R, eng(r.R, 'A/W', 4)], ['Ip', 'Photocurrent I<sub>p</sub>', r.Ip, eng(r.Ip, 'A', 4)],
+    ['isn', 'Shot noise i<sub>sn</sub>', r.isn, eng(r.isn, 'A', 4)], ['ith', 'Thermal noise i<sub>th</sub>', r.ith, eng(r.ith, 'A', 4)],
+    ['snr', 'SNR (ratio)', r.snr, sig(r.snr, 4)], ['snrdB', 'SNR (dB)', r.snrdB, r.snrdB.toFixed(2) + ' dB'],
+    ['tr', 'Rise time t<sub>r</sub>', r.tr, eng(r.tr, 's', 4)], ['bw', 'BW = 0.35 / t<sub>r</sub>', r.bw, eng(r.bw, 'Hz', 4)],
+    ['bwrc', 'BW<sub>RC</sub> = 1/(2πR<sub>L</sub>C<sub>d</sub>)', r.bwrc, eng(r.bwrc, 'Hz', 4)], ['Icross', 'Noise crossover current', r.Icross, eng(r.Icross, 'A', 4)]
+  ];
+  $('#resA').innerHTML = chips.map(c => `<div class="chip"><small>${c[1]}</small><b id="out-${c[0]}" data-val="${c[2]}">${c[3]}</b></div>`).join('');
+  const w = [];
+  if (r.ith > r.isn) w.push(['ok', 'Thermal-noise limited: i<sub>th</sub> &gt; i<sub>sn</sub>. Increasing R<sub>L</sub> lowers i<sub>th</sub> but also lowers the bandwidth.']);
+  else w.push(['ok', 'Shot-noise limited: i<sub>sn</sub> ≥ i<sub>th</sub>. More signal current brings more shot noise.']);
+  if (s.B > r.bw) w.push(['warn', `Receiver bandwidth B (${eng(s.B, 'Hz', 3)}) exceeds the detector bandwidth ${eng(r.bw, 'Hz', 3)}: the detector is too slow for this B. Reduce R<sub>L</sub> or C<sub>d</sub>.`]);
+  if (r.bw < 1e6) w.push(['warn', `R<sub>L</sub>·C<sub>d</sub> is large: detector bandwidth is only ${eng(r.bw, 'Hz', 3)} (rise time ${eng(r.tr, 's', 3)}).`]);
+  if (r.snrdB < 0) w.push(['warn', 'SNR &lt; 0 dB: noise power exceeds signal power. Expect a high BER (lecture: large SNR gives a better BER).']);
+  else if (r.snrdB < 15) w.push(['warn', `SNR is only ${r.snrdB.toFixed(1)} dB: a low SNR means a worse BER (lecture: large SNR is desirable).`]);
+  $('#warnA').innerHTML = w.map(x => `<div class="${x[0]}">${x[1]}</div>`).join('');
+}
+
+function renderEqA(s, r) {
+  const Ru = unit('A/W');
+  const e1 = mr(mi('R'), mo('='), frac(mr(mi('η'), mi('e'), mi('λ')), mr(mi('h'), mi('c'))), mo('='),
+    frac(mr(numML(s.eta), mo('×'), numML(K.e), mo('×'), numML(s.lam)), mr(numML(K.h), mo('×'), numML(K.c))), mo('='), numML(r.R, 4), Ru);
+  const e2 = mr(sub(mi('I'), mi('p')), mo('='), mi('R'), mo('×'), sub(mi('P'), miN('in')), mo('='), numML(r.R, 4), mo('×'), numML(s.P, 4), mo('='), engML(r.Ip, 'A'));
+  const e3 = mr(sub(mi('i'), miN('sn')), mo('='), sqrt(mr(mn('2'), mi('q'), mi('I'), mi('B'))), mo('='),
+    sqrt(mr(mn('2'), mo('×'), numML(K.e), mo('×'), numML(r.I), mo('×'), numML(s.B))), mo('='), engML(r.isn, 'A'));
+  const e4 = mr(sub(mi('i'), miN('th')), mo('='), sqrt(frac(mr(mn('4'), mi('k'), mi('T'), mi('B')), sub(mi('R'), mi('L')))), mo('='),
+    sqrt(frac(mr(mn('4'), mo('×'), numML(K.k), mo('×'), numML(s.T), mo('×'), numML(s.B)), numML(s.RL))), mo('='), engML(r.ith, 'A'));
+  const e5 = mr(mi('SNR'), mo('='), frac(mi('S'), mi('N')), mo('='), frac(sup(sub(mi('I'), mi('p')), mn('2')), mr(sup(sub(mi('i'), miN('sn')), mn('2')), mo('+'), sup(sub(mi('i'), miN('th')), mn('2')))), mo('='),
+    frac(numML(r.S), numML(r.N)), mo('='), numML(r.snr));
+  const e5b = mr(sub(mi('SNR'), unit('dB')), mo('='), mn('10'), LOG10, mo('('), mi('SNR'), mo(')'), mo('='), mn('10'), LOG10, mo('('), numML(r.snr), mo(')'), mo('='), numML(r.snrdB, 4), unit('dB'));
+  const e6 = mr(sub(mi('t'), mi('r')), mo('='), mn('2.19'), sub(mi('R'), mi('L')), sub(mi('C'), mi('d')), mo('='), mn('2.19'), mo('×'), numML(s.RL), mo('×'), numML(s.Cd), mo('='), engML(r.tr, 's'));
+  const e7 = mr(mi('BW'), mo('='), frac(mn('0.35'), sub(mi('t'), mi('r'))), mo('='), frac(mn('0.35'), numML(r.tr)), mo('='), engML(r.bw, 'Hz'));
+  const e8 = mr(sub(mi('BW'), miN('RC')), mo('='), frac(mn('1'), mr(mn('2'), mi('π'), sub(mi('R'), mi('L')), sub(mi('C'), mi('d')))), mo('='), frac(mn('1'), mr(mn('2'), mi('π'), mo('×'), numML(s.RL), mo('×'), numML(s.Cd))), mo('='), engML(r.bwrc, 'Hz'));
+  const blk = (cls, tag, m) => `<div class="eqblock ${cls}"><span class="tag">${tag}</span>${math(m)}</div>`;
+  $('#eqA').innerHTML =
+    blk('c', 'Responsivity from quantum efficiency (lecture, Section Quantum efficiency)', e1) + blk('', 'Photocurrent: R = I_p / P_in', e2) +
+    blk('', 'Shot noise (I = I_p + I_d is the average current)', e3) + blk('', 'Thermal noise (square root restored: correction C2)', e4) +
+    blk('g', 'SNR = Signal / Noise — SUPPLEMENTARY: S = I_p², N = i_sn² + i_th² (independent noise powers add)', e5) + blk('g', 'SNR in dB (power ratio)', e5b) +
+    blk('c', 'Speed: rise time and bandwidth', e6) + blk('c', '', e7) + blk('c', 'Bandwidth limited by the RC time constant', e8);
+}
+
+function drawPlotsA(s, r) {
+  /* 1 — responsivity vs wavelength */
+  let P = mkPlot($('#cvR'), 0.66, { x0: 800, x1: 1700, y0: 0, y1: 1.4, xlabel: 'Wavelength λ (nm)', ylabel: 'Responsivity R (A/W)', yf: v => v.toFixed(1) });
+  if (P) {
+    const Rl = (eta, nm) => eta * K.e * nm * 1e-9 / (K.h * K.c);
+    P.clip();
+    [0.2, 0.4, 0.6, 0.8, 1.0].forEach(eta => { P.line([[800, Rl(eta, 800)], [1700, Rl(eta, 1700)]], '#9DB8F5', 1.5); });
+    [1310, 1550].forEach(nm => { P.line([[nm, 0], [nm, 1.4]], COL.muted, 1.5, [5, 4]); });
+    P.line([[800, Rl(s.eta, 800)], [1700, Rl(s.eta, 1700)]], COL.pink, 3);
+    P.unclip();
+    [0.2, 0.4, 0.6, 0.8, 1.0].forEach(eta => txt(P.ctx, `η=${eta}`, P.X(1700) - 3, P.Y(Rl(eta, 1700)) - 3, { size: 9, align: 'right', color: COL.blue }));
+    txt(P.ctx, '1310 nm', P.X(1310) + 3, P.m.t + P.ph - 4, { size: 9, color: COL.muted }); txt(P.ctx, '1550 nm', P.X(1550) + 3, P.m.t + P.ph - 4, { size: 9, color: COL.muted });
+    P.dot(s.lam * 1e9, r.R, COL.yel);
+    txt(P.ctx, `R = ${r.R.toFixed(3)} A/W`, P.m.l + 8, P.m.t + 14, { size: 11, bold: true, color: COL.pink });
+  }
+  /* 2 — noise vs power */
+  const Ps = []; for (let i = 0; i <= 120; i++) Ps.push(Math.pow(10, -9 + 6 * i / 120));
+  const sn = Ps.map(p => calcAat(s, p).isn), ipS = Ps.map(p => calcAat(s, p).Ip), th = r.ith;
+  const allv = sn.concat(ipS, [th]);
+  let y0 = Math.pow(10, Math.floor(log10(Math.min(...allv) * 0.95))), y1 = Math.pow(10, Math.ceil(log10(Math.max(...allv) * 1.05)));
+  P = mkPlot($('#cvN'), 0.66, { x0: 1e-9, x1: 1e-3, y0, y1, xlog: true, ylog: true, xlabel: 'Incident power P_{in} (W)', ylabel: 'Current (A)' });
+  if (P) {
+    P.clip();
+    P.line(Ps.map((p, i) => [p, ipS[i]]), COL.navy, 2, [6, 4]); P.line(Ps.map((p, i) => [p, sn[i]]), COL.pink, 3); P.line([[1e-9, th], [1e-3, th]], COL.blue, 3);
+    P.unclip();
+    P.legend([{ c: COL.navy, t: 'I_{p} (signal)', d: [6, 4] }, { c: COL.pink, t: 'i_{sn} (shot)' }, { c: COL.blue, t: 'i_{th} (thermal)' }]);
+    P.dot(s.P, r.isn, COL.yel); P.dot(s.P, r.Ip, '#fff', 5);
+    const Pc = (r.Icross - s.Id) / r.R;
+    if (Pc > 1e-9 && Pc < 1e-3) { P.dot(Pc, th, COL.green, 5); txt(P.ctx, 'i_{sn} = i_{th}', P.X(Pc), P.Y(th) - 10, { size: 9, align: 'center', color: COL.green }); }
+  }
+  /* 3 — SNR vs power */
+  const sd = Ps.map(p => calcAat(s, p).snrdB);
+  const lo = Math.floor(Math.min(...sd, 0) / 10) * 10 - 0, hi = Math.ceil(Math.max(...sd, 10) / 10) * 10;
+  P = mkPlot($('#cvS'), 0.66, { x0: 1e-9, x1: 1e-3, y0: lo, y1: hi, xlog: true, xlabel: 'Incident power P_{in} (W)', ylabel: 'SNR (dB)', yf: v => String(Math.round(v)) });
+  if (P) {
+    P.clip(); P.line([[1e-9, 0], [1e-3, 0]], COL.muted, 1.5, [5, 4]); P.line(Ps.map((p, i) => [p, sd[i]]), COL.pink, 3); P.unclip();
+    P.dot(s.P, r.snrdB, COL.yel); txt(P.ctx, `SNR = ${r.snrdB.toFixed(1)} dB`, P.m.l + 8, P.m.t + 14, { size: 11, bold: true, color: COL.pink });
+  }
+  /* 4 — RC step response */
+  const tau = s.RL * s.Cd, tmax = 6 * tau;
+  const [tu, tn] = tmax < 1e-9 ? [1e-12, 'ps'] : tmax < 1e-6 ? [1e-9, 'ns'] : tmax < 1e-3 ? [1e-6, 'µs'] : [1e-3, 'ms'];
+  P = mkPlot($('#cvT'), 0.66, { x0: 0, x1: tmax / tu, y0: 0, y1: 1.05, xlabel: `Time t (${tn})`, ylabel: 'Normalised output', yf: v => v.toFixed(1) });
+  if (P) {
+    const pts = []; for (let i = 0; i <= 120; i++) { const t = tmax * i / 120; pts.push([t / tu, 1 - Math.exp(-t / tau)]); }
+    const t10 = tau * Math.log(1 / 0.9) / tu, t90 = tau * Math.log(10) / tu;
+    P.clip(); P.line([[0, 0.1], [tmax / tu, 0.1]], COL.muted, 1, [4, 4]); P.line([[0, 0.9], [tmax / tu, 0.9]], COL.muted, 1, [4, 4]);
+    P.line([[t10, 0], [t10, 1.05]], COL.green, 1.5, [4, 3]); P.line([[t90, 0], [t90, 1.05]], COL.green, 1.5, [4, 3]); P.line(pts, COL.pink, 3); P.unclip();
+    P.dot(t10, 0.1, COL.yel, 4); P.dot(t90, 0.9, COL.yel, 4);
+    txt(P.ctx, `t_{r} = 2.19 R_{L}C_{d} = ${eng(r.tr, 's', 3)}`, P.m.l + P.pw - 6, P.m.t + P.ph - 12, { size: 10, align: 'right', bold: true });
+    txt(P.ctx, '90 %', P.m.l + 4, P.Y(0.9) - 3, { size: 9, color: COL.muted }); txt(P.ctx, '10 %', P.m.l + 4, P.Y(0.1) - 3, { size: 9, color: COL.muted });
+  }
+  /* 5 — BW_RC vs R_L */
+  const bwf = rl => 1 / (2 * Math.PI * rl * s.Cd);
+  const by0 = Math.pow(10, Math.floor(log10(Math.min(bwf(1e5), s.B) * 0.8))), by1 = Math.pow(10, Math.ceil(log10(Math.max(bwf(50), s.B) * 1.2)));
+  P = mkPlot($('#cvB'), 0.66, { x0: 50, x1: 1e5, y0: by0, y1: by1, xlog: true, ylog: true, xlabel: 'Load resistance R_{L} (Ω)', ylabel: 'BW_{RC} (Hz)' });
+  if (P) {
+    const pts = []; for (let i = 0; i <= 100; i++) { const rl = 50 * Math.pow(2000, i / 100); pts.push([rl, bwf(rl)]); }
+    P.clip(); P.line(pts, COL.pink, 3); P.line([[50, s.B], [1e5, s.B]], COL.blue, 2, [6, 4]);
+    if (r.RLmax > 50 && r.RLmax < 1e5) { P.line([[r.RLmax, by0], [r.RLmax, by1]], COL.green, 1.5, [4, 3]); }
+    P.unclip();
+    P.dot(s.RL, r.bwrc, COL.yel);
+    P.legend([{ c: COL.pink, t: 'BW_{RC}' }, { c: COL.blue, t: 'B (receiver)', d: [6, 4] }]);
+    txt(P.ctx, `R_{L,max} = ${eng(r.RLmax, 'Ω', 3)}`, P.m.l + P.pw - 6, P.m.t + P.ph - 8, { size: 10, align: 'right', bold: true, color: COL.green });
+  }
+}
+
+function updateA() { const r = calcA(stA); renderResA(stA, r); renderEqA(stA, r); drawPlotsA(stA, r); }
+function setPresetA(name) { Object.assign(stA, PRESETS_A[name]); ctlA.forEach(c => c.sync()); updateA(); }
+
+const QA = [
+  { q: 'If you double the load resistance R_L (everything else fixed), the RC-limited bandwidth BW_RC will…'.replace('R_L', 'R<sub>L</sub>').replace('BW_RC', 'BW<sub>RC</sub>'), try: 'move the R<sub>L</sub> slider (or watch plot 5) and read BW<sub>RC</sub>.', o: ['double', 'halve', 'stay the same', 'quadruple'], a: 1,
+    e: 'BW<sub>RC</sub> = 1/(2πR<sub>L</sub>C<sub>d</sub>) is inversely proportional to R<sub>L</sub>, so doubling R<sub>L</sub> halves the bandwidth (and doubles the rise time t<sub>r</sub> = 2.19R<sub>L</sub>C<sub>d</sub>).' },
+  { q: 'At a fixed wavelength, raising the quantum efficiency η from 0.5 to 1.0 changes the responsivity R by a factor of…', try: 'set λ = 1550 nm and move η; compare R before and after.', o: ['1 (no change)', '√2', '2', '4'], a: 2,
+    e: 'R = ηeλ/(hc) is directly proportional to η, so R doubles (≈ 0.62 → 1.25 A/W at 1550 nm). The photocurrent I<sub>p</sub> = R P<sub>in</sub> doubles too.' },
+  { q: 'Use the "InGaAs, 1550 nm" preset and lower P<sub>in</sub> to about 10 nW. Which noise term dominates?', try: 'watch plot 2: compare i<sub>sn</sub> and i<sub>th</sub> at the left edge.', o: ['Shot noise i<sub>sn</sub>', 'Thermal noise i<sub>th</sub>', 'They are always equal', 'Neither: both are zero'], a: 1,
+    e: 'i<sub>th</sub> = √(4kTB/R<sub>L</sub>) does not depend on the signal (≈ 40.7 nA for B = 100 MHz, R<sub>L</sub> = 1 kΩ, 300 K), while i<sub>sn</sub> = √(2qIB) shrinks with the current. Shot noise only overtakes thermal noise when I &gt; 2kT/(qR<sub>L</sub>) ≈ 51.8 µA for 1 kΩ.' },
+  { q: 'Increasing the receiver bandwidth B by a factor of 10 (everything else fixed) multiplies the noise currents i<sub>th</sub> and i<sub>sn</sub> by…', try: 'move the B slider by one decade and compare i<sub>th</sub> in the results.', o: ['10', '√10 ≈ 3.16', '100', '1 (no change)'], a: 1,
+    e: 'Both i<sub>th</sub> and i<sub>sn</sub> contain √B, so a tenfold B raises each noise current by √10 ≈ 3.16 (noise power rises tenfold). Wider bandwidth = more noise = lower SNR.' }
+];
+
+/* ================================================================
+ *  TAB B — COUPLER NETWORK LAB
+ * ================================================================ */
+const B4_DEFAULT = { type: 'four', P1: 1, CR: 10, IL: 1, iso: 30 };    // P1 in mW
+const stB4 = Object.assign({}, B4_DEFAULT);
+const STAR_DEFAULT = { n: 8, P: 1 };
+const stStar = Object.assign({}, STAR_DEFAULT);
+const CH_DEFAULT = { P: 1, dcCR: 10, dcIL: 1, tCR: 15, tIL: 1.5 };
+const stCh = Object.assign({}, CH_DEFAULT);
+const stEx1 = { k: 4, which: 'a' };
+let ctlB4 = [], ctlStar = [], ctlCh = [];
+
+/** Four-port / tee coupler: from P1, CR (%), IL (dB), isolation D (dB) -> P2, P3, P4 (mW) */
+function calcB4(s) {
+  const S = s.P1 * Math.pow(10, -s.IL / 10);          // P2 + P3
+  const P3 = S * s.CR / 100, P2 = S - P3;
+  const P4 = s.type === 'four' ? s.P1 * Math.pow(10, -s.iso / 10) : 0;
+  const L = p => (p > 0 ? -10 * log10(p / s.P1) : Infinity);
+  return { S, P2, P3, P4, L2: L(P2), L3: L(P3), IL: s.P1 > 0 ? -10 * log10(S / s.P1) : 0, D: s.type === 'four' ? L(P4) : NaN, CR: S > 0 ? P3 / S * 100 : 0, sumOK: (S + P4) <= s.P1 * (1 + 1e-9) };
+}
+/** device factors: through & tap power factors for given CR (%), IL (dB) */
+const devFac = (CR, IL) => { const t = Math.pow(10, -IL / 10); return { thr: t * (1 - CR / 100), tap: t * CR / 100 }; };
+function calcCh(s) {
+  const dc = devFac(s.dcCR, s.dcIL), t = devFac(s.tCR, s.tIL);
+  const TP1 = s.P * dc.thr, TP2 = TP1 * t.thr, TP3 = TP2 * t.tap, TP4 = TP3 * dc.tap;
+  const Ls = f => -10 * log10(f);
+  return { dc, t, TP1, TP2, TP3, TP4, stage: [Ls(dc.thr), Ls(t.thr), Ls(t.tap), Ls(dc.tap)], total: -10 * log10(TP4 / s.P) };
+}
+
+function drawCoupler(s, c) {
+  const cv = $('#cvC4'); const wrap = cv.parentElement, w = wrap.clientWidth; if (!w) return;
+  const h = Math.round(w * 0.5), dpr = window.devicePixelRatio || 1;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  const bx0 = w * 0.34, bx1 = w * 0.66, by0 = h * 0.16, by1 = h * 0.84, yTop = h * 0.34, yBot = h * 0.66, four = s.type === 'four';
+  ctx.strokeStyle = COL.navy; ctx.lineWidth = 3; ctx.fillStyle = '#E5FBFE'; ctx.fillRect(bx0, by0, bx1 - bx0, by1 - by0); ctx.strokeRect(bx0, by0, bx1 - bx0, by1 - by0);
+  const seg = (x0, y0, x1, y1, lw, col, dash = []) => { ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.setLineDash(dash); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); ctx.restore(); };
+  const lw = p => 1.5 + 5 * Math.max(0, Math.min(1, p / s.P1));
+  seg(w * 0.04, yTop, bx0, yTop, 3, COL.navy); seg(bx1, yTop, w * 0.96, yTop, 3, COL.navy); seg(bx1, yBot, w * 0.96, yBot, 3, COL.navy);
+  if (four) seg(w * 0.04, yBot, bx0, yBot, 3, COL.navy);
+  seg(bx0 + 8, yTop, bx1 - 8, yTop, lw(c.P2), COL.blue);                  // P1 -> P2 through
+  seg(bx0 + 8, yTop, bx1 - 8, yBot, lw(c.P3), COL.pink);                  // P1 -> P3 coupled
+  if (four) seg(bx0 + 8, yBot, bx1 - 8, yBot, 1.5, COL.muted, [4, 4]);     // P1 -> P4 isolated (almost none)
+  const fs = w < 420 ? 10 : 12;
+  txt(ctx, `P_{1} = ${fmtP(s.P1)}`, w * 0.04, yTop - 10, { size: fs, bold: true });
+  txt(ctx, `${dBm(s.P1).toFixed(1)} dBm`, w * 0.04, yTop + 16, { size: fs - 1, color: COL.muted });
+  txt(ctx, `P_{2} = ${fmtP(c.P2)}`, w * 0.96, yTop - 10, { size: fs, bold: true, align: 'right', color: COL.blue });
+  txt(ctx, `through · ${isFinite(dBm(c.P2)) ? dBm(c.P2).toFixed(1) : '−∞'} dBm`, w * 0.96, yTop + 16, { size: fs - 1, align: 'right', color: COL.muted });
+  txt(ctx, `P_{3} = ${fmtP(c.P3)}`, w * 0.96, yBot - 10, { size: fs, bold: true, align: 'right', color: COL.pink });
+  txt(ctx, `tap · ${isFinite(dBm(c.P3)) ? dBm(c.P3).toFixed(1) : '−∞'} dBm`, w * 0.96, yBot + 16, { size: fs - 1, align: 'right', color: COL.muted });
+  if (four) { txt(ctx, `P_{4} = ${fmtP(c.P4)}`, w * 0.04, yBot - 10, { size: fs, bold: true, color: COL.muted }); txt(ctx, 'isolated port', w * 0.04, yBot + 16, { size: fs - 1, color: COL.muted }); }
+  txt(ctx, four ? '4-port coupler' : 'Tee coupler', (bx0 + bx1) / 2, by0 + 16, { size: fs, align: 'center', bold: true });
+  txt(ctx, 'input', w * 0.04, h - 6, { size: 9, color: COL.muted });
+}
+function drawBars(s, c) {
+  const cv = $('#cvC4b'); const wrap = cv.parentElement, w = wrap.clientWidth; if (!w) return;
+  const items = [['Through L_{2}', c.L2, COL.blue], ['Tap L_{3}', c.L3, COL.pink], ['IL', c.IL, COL.green]]; if (s.type === 'four') items.push(['D (P_{4})', c.D, COL.muted]);
+  const h = 34 + items.length * 30, dpr = window.devicePixelRatio || 1;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  const l = w < 420 ? 92 : 112, r = 56, max = 60, pw = w - l - r;
+  txt(ctx, 'Losses in dB (bar capped at 60 dB)', 6, 14, { size: 11, bold: true });
+  items.forEach((it, i) => {
+    const y = 26 + i * 30, v = it[1], vv = isFinite(v) ? Math.min(max, Math.max(0, v)) : max;
+    txt(ctx, it[0], l - 6, y + 16, { size: 11, align: 'right' });
+    ctx.fillStyle = it[2]; ctx.fillRect(l, y + 3, pw * vv / max, 20); ctx.strokeStyle = COL.navy; ctx.lineWidth = 2; ctx.strokeRect(l, y + 3, pw, 20);
+    txt(ctx, isFinite(v) ? v.toFixed(2) + ' dB' : '∞ dB', l + pw + 4, y + 17, { size: 11, bold: true });
+  });
+}
+
+function renderB4() {
+  const s = stB4, c = calcB4(s);
+  const P1 = fmtP(s.P1);
+  const m1 = mr(mi('IL'), mo('='), mo(minus), mn('10'), LOG10, mo('['), frac(mr(sub(mi('P'), mn('2')), mo('+'), sub(mi('P'), mn('3'))), sub(mi('P'), mn('1'))), mo(']'), mo('='),
+    mo(minus), mn('10'), LOG10, mo('['), frac(mr(numML(c.P2), mo('+'), numML(c.P3)), numML(s.P1)), mo(']'), mo('='), numML(c.IL, 4), unit('dB'));
+  const m2 = mr(mi('CR'), mo('='), frac(sub(mi('P'), mn('3')), mr(sub(mi('P'), mn('2')), mo('+'), sub(mi('P'), mn('3')))), mo('×'), mn('100'), mo('='),
+    frac(numML(c.P3), mr(numML(c.P2), mo('+'), numML(c.P3))), mo('×'), mn('100'), mo('='), numML(c.CR, 4), unit('%'));
+  const m3 = s.type === 'four' ? mr(mi('D'), mo('='), mo(minus), mn('10'), LOG10, mo('('), frac(sub(mi('P'), mn('4')), sub(mi('P'), mn('1'))), mo(')'), mo('='),
+    mo(minus), mn('10'), LOG10, mo('('), frac(numML(c.P4), numML(s.P1)), mo(')'), mo('='), numML(c.D, 4), unit('dB')) : '';
+  const m4 = mr(sub(mi('L'), mn('3')), mo('='), mo(minus), mn('10'), LOG10, mo('('), frac(sub(mi('P'), mn('3')), sub(mi('P'), mn('1'))), mo(')'), mo('='), isFinite(c.L3) ? numML(c.L3, 4) : mi('∞'), unit('dB'),
+    mo('='), mi('IL'), mo('+'), mo('('), mo(minus), mn('10'), LOG10, mo('('), frac(mi('CR'), mn('100')), mo(')'), mo(')'));
+  $('#eqB4').innerHTML =
+    `<div class="eqblock c"><span class="tag">Insertion loss (sign convention C5: positive dB)</span>${math(m1)}</div>` +
+    `<div class="eqblock"><span class="tag">Coupling ratio</span>${math(m2)}</div>` +
+    (m3 ? `<div class="eqblock"><span class="tag">Directional loss</span>${math(m3)}</div>` : '') +
+    `<div class="eqblock g"><span class="tag">Tap loss = IL + CR loss (supplementary)</span>${math(m4)}</div>` +
+    `<p class="fine"><span id="out-P2" data-val="${c.P2}">P2 = ${fmtP(c.P2)}</span> · <span id="out-P3" data-val="${c.P3}">P3 = ${fmtP(c.P3)}</span> · <span id="out-P4" data-val="${c.P4}">P4 = ${fmtP(c.P4)}</span> · IL = <span id="out-IL" data-val="${c.IL}">${fmtDB(c.IL)}</span> dB · L2 = <span id="out-L2" data-val="${c.L2}">${fmtDB(c.L2)}</span> dB · L3 = <span id="out-L3" data-val="${c.L3}">${fmtDB(c.L3)}</span> dB · CR = <span id="out-CR" data-val="${c.CR}">${c.CR.toFixed(2)}</span> % · D = <span id="out-D" data-val="${c.D}">${fmtDB(c.D)}</span> dB</p>`;
+  const w = [];
+  if (!c.sumOK) w.push('<div class="warn">P<sub>2</sub> + P<sub>3</sub> + P<sub>4</sub> exceeds P<sub>1</sub>: not physical. Raise IL or the isolation D.</div>');
+  if (s.CR === 0 || s.CR === 100) w.push('<div class="warn">CR = ' + s.CR + ' %: one output port receives no power (its loss is ∞).</div>');
+  $('#warnB4').innerHTML = w.join('');
+  drawCoupler(s, c); drawBars(s, c);
+}
+
+function renderStar() {
+  const n = stStar.n, P = stStar.P, IL = 10 * log10(n), per = P / n;
+  const m1 = mr(mi('IL'), mo('='), mo(minus), mn('10'), LOG10, mo('('), frac(mn('1'), mi('n')), mo(')'), mo('='), mo(minus), mn('10'), LOG10, mo('('), frac(mn('1'), mn(n)), mo(')'), mo('='), mn('10'), LOG10, mn(n), mo('='), numML(IL, 4), unit('dB'));
+  const m2 = mr(mi('CR'), mo('='), frac(mn('1'), mi('n')), mo('×'), mn('100'), mo('='), frac(mn('1'), mn(n)), mo('×'), mn('100'), mo('='), numML(100 / n, 4), unit('%'));
+  $('#eqStar').innerHTML = `<div class="eqblock c"><span class="tag">Star coupler insertion loss (n = number of output ports, ideal)</span>${math(m1)}</div><div class="eqblock"><span class="tag">Coupling ratio</span>${math(m2)}</div>`;
+  $('#resStar').innerHTML = [['starIL', 'Insertion loss', IL, IL.toFixed(2) + ' dB'], ['starCR', 'Coupling ratio', 100 / n, sig(100 / n, 4) + ' %'],
+    ['starP', 'Power per output', per, fmtP(per)], ['starDbm', 'Level per output', dBm(per), dBm(per).toFixed(2) + ' dBm']].map(c => `<div class="chip"><small>${c[1]}</small><b id="out-${c[0]}" data-val="${c[2]}">${c[3]}</b></div>`).join('');
+  document.querySelectorAll('#starN .btn').forEach(b => b.setAttribute('aria-pressed', String(parseInt(b.dataset.n) === n)));
+  const cv = $('#cvStar'), wrap = cv.parentElement, w = wrap.clientWidth; if (!w) return;
+  const h = Math.round(w * 0.6), dpr = window.devicePixelRatio || 1;
+  cv.style.width = w + 'px'; cv.style.height = h + 'px'; cv.width = w * dpr; cv.height = h * dpr;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h);
+  const cx0 = w * 0.30, cx1 = w * 0.50, top = 18, bot = h - 18, yc = h / 2;
+  ctx.fillStyle = '#E5FBFE'; ctx.strokeStyle = COL.navy; ctx.lineWidth = 3; ctx.fillRect(cx0, top, cx1 - cx0, bot - top); ctx.strokeRect(cx0, top, cx1 - cx0, bot - top);
+  txt(ctx, `${n}×${n}`, (cx0 + cx1) / 2, yc + 4, { size: 13, align: 'center', bold: true });
+  ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w * 0.04, yc); ctx.lineTo(cx0, yc); ctx.stroke();
+  txt(ctx, 'input', w * 0.04, yc - 8, { size: 10 }); txt(ctx, fmtP(P), w * 0.04, yc + 16, { size: 10, bold: true });
+  const vis = Math.min(n, 64), gap = (bot - top - 8) / vis; ctx.lineWidth = n > 16 ? 1 : 2; ctx.strokeStyle = COL.pink;
+  for (let i = 0; i < vis; i++) { const y = top + 4 + gap * (i + 0.5); ctx.beginPath(); ctx.moveTo(cx1, y); ctx.lineTo(w * 0.72, y); ctx.stroke(); }
+  txt(ctx, `${n} outputs`, w * 0.74, yc - 8, { size: 11, bold: true }); txt(ctx, `each ${fmtP(per)}`, w * 0.74, yc + 8, { size: 11, color: COL.pink, bold: true });
+  txt(ctx, `${dBm(per).toFixed(2)} dBm`, w * 0.74, yc + 24, { size: 10, color: COL.muted });
+}
+
+function renderCh() {
+  const s = stCh, c = calcCh(s);
+  const tp = [['TP1', c.TP1], ['TP2', c.TP2], ['TP3', c.TP3], ['TP4', c.TP4]];
+  const nodes = [['Tx1', 'source', 'tx'], ['DC1', `P1→P2 through<br>${c.stage[0].toFixed(3)} dB`, ''], ['T1', `P1→P2 through<br>${c.stage[1].toFixed(3)} dB`, ''], ['T2', `P1→P3 tap<br>${c.stage[2].toFixed(3)} dB`, ''], ['DC5', `P1→P3 tap<br>${c.stage[3].toFixed(3)} dB`, ''], ['Rx5', 'receiver', 'rx']];
+  const links = [['launch', s.P], ...tp];
+  let html = '';
+  nodes.forEach((n, i) => {
+    html += `<div class="node ${n[2]}"><b>${n[0]}</b>${n[1]}</div>`;
+    if (i < links.length) { const l = links[i], pw = l[1]; html += `<div class="link"><span>${l[0]}</span><b id="out-${l[0]}" data-val="${pw}">${fmtP(pw)}</b><span>${dBm(pw).toFixed(2)} dBm</span><span class="arrow">▶</span></div>`; }
+  });
+  $('#chain').innerHTML = html;
+  const eq = mr(sub(mi('P'), miN('Rx5')), mo('='), sub(mi('P'), miN('Tx1')), mo('×'), numML(c.dc.thr), mo('×'), numML(c.t.thr), mo('×'), numML(c.t.tap), mo('×'), numML(c.dc.tap), mo('='), numML(c.TP4 * 1e3, 4), unit('µW'));
+  const eq2 = mr(mi('Total loss'), mo('='), mo(minus), mn('10'), LOG10, mo('('), frac(sub(mi('P'), miN('Rx5')), sub(mi('P'), miN('Tx1'))), mo(')'), mo('='), mo(minus), mn('10'), LOG10, mo('('), frac(numML(c.TP4), numML(s.P)), mo(')'), mo('='), numML(c.total, 4), unit('dB'));
+  $('#eqCh').innerHTML = `<div class="eqblock c"><span class="tag">Power at Rx5 (product of device factors; each factor = 10^(−IL/10) × (1−CR) or × CR)</span>${math(eq)}</div><div class="eqblock g"><span class="tag">Total loss Tx1 → Rx5</span>${math(eq2)}</div><p class="fine">Received level: <b id="out-total" data-val="${c.total}">${c.total.toFixed(2)} dB</b> loss = <b id="out-dBmRx" data-val="${dBm(c.TP4)}">${dBm(c.TP4).toFixed(2)} dBm</b></p>`;
+  $('#warnCh').innerHTML = `<div class="ok">Largest single loss: ${['DC1 through', 'T1 through', 'T2 tap', 'DC5 tap'][c.stage.indexOf(Math.max(...c.stage))]} (${Math.max(...c.stage).toFixed(2)} dB). Tapping is costly because the coupling ratio is small: −10 log<sub>10</sub>(CR) is added to the insertion loss.</div>`;
+}
+
+function renderEx1() {
+  const k = stEx1.k, loss = k * 10 * log10(2), frc = Math.pow(2, -k);
+  const path = stEx1.which === 'a' ? 'T4 → 3-dB DC (terminal 4) → DC(C) → DC(B) → DC(A) → R1' : stEx1.which === 'b' ? 'T2 → 3-dB DC (terminal 2) → DC(B) → DC(C) → 3-dB DC (terminal 3) → R3' : 'custom number of splits';
+  $('#ex1txt').innerHTML = `<div class="ok"><b>Path:</b> ${path}. Splits counted: <b id="out-k" data-val="${k}">${k}</b> (each passes half of the power).</div>`;
+  const m = mr(frac(sub(mi('P'), miN('out')), sub(mi('P'), miN('in'))), mo('='), frac(mn('1'), sup(mn('2'), mn(k))), mo('='), frac(mn('1'), mn(Math.pow(2, k))), mo('='), numML(frc, 4), mo('⟹'),
+    mi('Loss'), mo('='), mn(k), mo('×'), mn('10'), LOG10, mn('2'), mo('='), numML(loss, 4), unit('dB'), mo('≈'), numML(k * 3, 4), unit('dB (3 dB per split)'));
+  $('#eqEx1').innerHTML = `<div class="eqblock c">${math(m)}</div><p class="fine">Loss = <b id="out-ex1loss" data-val="${loss}">${loss.toFixed(2)} dB</b></p>`;
+}
+
+const QB = [
+  { q: 'A four-port coupler has CR = 10 % and IL = 1 dB. The tap-port loss −10 log<sub>10</sub>(P<sub>3</sub>/P<sub>1</sub>) is…', try: 'keep the default CR = 10 %, IL = 1 dB and read L<sub>3</sub> in the bars.', o: ['exactly 10 dB', 'about 11 dB', 'about 1 dB', 'about 0.46 dB'], a: 1,
+    e: 'P<sub>3</sub> = CR × (P<sub>2</sub>+P<sub>3</sub>) = 0.1 × 10<sup>−0.1</sup>P<sub>1</sub> = 0.0794 P<sub>1</sub>. The tap loss is the 10 dB from CR plus the 1 dB insertion loss = 11.0 dB.' },
+  { q: 'Going from a 4×4 to an 8×8 ideal star coupler adds how much insertion loss?', try: 'press n = 4, then n = 8, and compare IL.', o: ['1 dB', '3.01 dB', '6.02 dB', '9.03 dB'], a: 1,
+    e: 'IL = 10 log<sub>10</sub> n, so doubling n adds 10 log<sub>10</sub>2 = 3.01 dB (6.02 dB → 9.03 dB). Each output receives 1/n of the input.' },
+  { q: 'In Example 2 (Tx1 → Rx5), which single stage loses the most power?', try: 'read the stage losses under each device in the chain.', o: ['DC1 through', 'T1 through', 'T2 tap', 'DC5 tap'], a: 3,
+    e: 'Stage losses are 1.458, 2.206, 9.739 and 11.000 dB. The tap of DC5 (CR 10 %, IL 1 dB) is the worst: 10 dB from the 10 % coupling ratio plus 1 dB insertion loss. Total = 24.40 dB, so 1 mW arrives as 3.629 µW (−24.40 dBm).' },
+  { q: 'Coupler X has directional loss D = 40 dB, coupler Y has D = 30 dB (same P<sub>1</sub>). Which leaks less unwanted power into port 4?', try: 'switch to the four-port device and change the isolation slider; watch P<sub>4</sub>.', o: ['X (40 dB)', 'Y (30 dB)', 'Both the same', 'Cannot be decided'], a: 0,
+    e: 'D = −10 log<sub>10</sub>(P<sub>4</sub>/P<sub>1</sub>): larger D means smaller P<sub>4</sub>. For P<sub>1</sub> = 1 mW, D = 40 dB gives P<sub>4</sub> = 0.1 µW and D = 30 dB gives 1 µW.' }
+];
+
+/* ================================================================
+ *  INIT, TABS, RESET
+ * ================================================================ */
+function redrawAll() { if (!$('#tabA').hidden) updateA(); else { renderB4(); renderStar(); } }
+function showTab(which) {
+  $('#tabA').hidden = which !== 'A'; $('#tabB').hidden = which !== 'B';
+  $('#tabBtnA').setAttribute('aria-selected', String(which === 'A')); $('#tabBtnB').setAttribute('aria-selected', String(which === 'B'));
+  redrawAll();
+}
+function resetAll() {
+  Object.assign(stA, A_DEFAULT); Object.assign(stB4, B4_DEFAULT); Object.assign(stStar, STAR_DEFAULT); Object.assign(stCh, CH_DEFAULT); Object.assign(stEx1, { k: 4, which: 'a' });
+  $('#devType').value = 'four';
+  [ctlA, ctlB4, ctlStar, ctlCh].forEach(l => l.forEach(c => c.sync()));
+  mkQuestions($('#qA'), QA); mkQuestions($('#qB'), QB);
+  updateA(); renderB4(); renderStar(); renderCh(); renderEx1();
+}
+
+function init() {
+  /* tab A */
+  const pa = $('#presetsA');
+  Object.keys(PRESETS_A).forEach(n => { const b = el('button', 'btn sm', n); b.type = 'button'; b.addEventListener('click', () => setPresetA(n)); pa.appendChild(b); });
+  SPEC_A.forEach(sp => ctlA.push(mkControl($('#ctlA'), stA, sp, updateA)));
+  mkQuestions($('#qA'), QA);
+  /* tab B */
+  const upB4 = renderB4;
+  [{ id: 'b4P1', k: 'P1', label: 'Input power P<sub>1</sub>', meaning: 'Power launched into port 1 (0.01–100 mW).', scale: 'log', min: 0.01, max: 100, fmt: v => `${fmtP(v)} (${dBm(v).toFixed(1)} dBm)` },
+   { id: 'b4CR', k: 'CR', label: 'Coupling ratio CR', meaning: 'Share of (P<sub>2</sub>+P<sub>3</sub>) delivered to the tap port 3 (0–100 %).', scale: 'lin', min: 0, max: 100, step: 0.5, f: 1, fmt: v => sig(v) + ' %' },
+   { id: 'b4IL', k: 'IL', label: 'Insertion loss IL', meaning: 'Loss from port 1 to the two output ports together (0–10 dB).', scale: 'lin', min: 0, max: 10, step: 0.05, f: 1, fmt: v => v.toFixed(2) + ' dB' },
+   { id: 'b4D', k: 'iso', label: 'Directional loss D (isolation)', meaning: 'How far below P<sub>1</sub> the unwanted power at port 4 is (10–60 dB); four-port only.', scale: 'lin', min: 10, max: 60, step: 1, f: 1, fmt: v => v.toFixed(0) + ' dB' }]
+    .forEach(sp => ctlB4.push(mkControl($('#ctlB4'), stB4, sp, upB4)));
+  $('#devType').addEventListener('change', e => { stB4.type = e.target.value; renderB4(); });
+  const sn = $('#starN'); [2, 4, 8, 16, 32, 64].forEach(n => { const b = el('button', 'btn sm', String(n)); b.type = 'button'; b.dataset.n = n; b.setAttribute('aria-pressed', 'false'); b.addEventListener('click', () => { stStar.n = n; renderStar(); }); sn.appendChild(b); });
+  ctlStar.push(mkControl($('#ctlStar'), stStar, { id: 'starP', k: 'P', label: 'Star input power P<sub>in</sub>', meaning: 'Power into the input port (0.01–100 mW).', scale: 'log', min: 0.01, max: 100, fmt: v => `${fmtP(v)} (${dBm(v).toFixed(1)} dBm)` }, renderStar));
+  [{ id: 'chP', k: 'P', label: 'Tx1 launch power', meaning: 'Optical power from Tx1 (0.01–100 mW).', scale: 'log', min: 0.01, max: 100, fmt: v => fmtP(v) },
+   { id: 'chDCR', k: 'dcCR', label: 'DC coupling ratio', meaning: 'Directional coupler (DC1, DC5): tap share, 0–100 %.', scale: 'lin', min: 0, max: 50, step: 0.5, f: 1, fmt: v => sig(v) + ' %' },
+   { id: 'chDIL', k: 'dcIL', label: 'DC insertion loss', meaning: 'Insertion loss of each DC (0–5 dB).', scale: 'lin', min: 0, max: 5, step: 0.1, f: 1, fmt: v => v.toFixed(1) + ' dB' },
+   { id: 'chTCR', k: 'tCR', label: 'Tee coupling ratio', meaning: 'Tee coupler (T1, T2): tap share, 0–50 %.', scale: 'lin', min: 0, max: 50, step: 0.5, f: 1, fmt: v => sig(v) + ' %' },
+   { id: 'chTIL', k: 'tIL', label: 'Tee insertion loss', meaning: 'Insertion loss of each tee (0–5 dB).', scale: 'lin', min: 0, max: 5, step: 0.1, f: 1, fmt: v => v.toFixed(1) + ' dB' }]
+    .forEach(sp => ctlCh.push(mkControl($('#ctlCh'), stCh, sp, renderCh)));
+  $('#ex1a').addEventListener('click', () => { Object.assign(stEx1, { k: 4, which: 'a' }); renderEx1(); });
+  $('#ex1b').addEventListener('click', () => { Object.assign(stEx1, { k: 4, which: 'b' }); renderEx1(); });
+  $('#ex1m').addEventListener('click', () => { stEx1.k = clamp(stEx1.k - 1, 0, 10); stEx1.which = 'x'; renderEx1(); });
+  $('#ex1p').addEventListener('click', () => { stEx1.k = clamp(stEx1.k + 1, 0, 10); stEx1.which = 'x'; renderEx1(); });
+  mkQuestions($('#qB'), QB);
+  $('#tabBtnA').addEventListener('click', () => showTab('A')); $('#tabBtnB').addEventListener('click', () => showTab('B'));
+  $('#resetAll').addEventListener('click', resetAll);
+  window.addEventListener('resize', redrawAll);
+  updateA(); renderB4(); renderStar(); renderCh(); renderEx1();
+  /* test / classroom hook */
+  window.demo = { stA, stB4, stStar, stCh, stEx1, calcA, calcB4, calcCh, setPresetA, resetAll, updateA, renderB4, renderStar, renderCh, renderEx1, showTab };
+}
+document.addEventListener('DOMContentLoaded', init);
+
+</script>
+</body>
+</html>
